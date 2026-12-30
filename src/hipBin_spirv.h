@@ -862,6 +862,9 @@ void HipBinSpirv::executeHipCCCmd(vector<string> argv) {
   HIPCFLAGS = getHipCFlags();
   HIPCXXFLAGS = getHipCXXFlags();
   HIPLDFLAGS = getHipLdFlags();
+  if (!var.hipccLinkFlagsAppendEnv_.empty()) {
+    HIPLDFLAGS += " " + var.hipccLinkFlagsAppendEnv_ + " ";
+  }
   // Separate -no-hip-rt from other linker flags since it's linker-only
   // and causes errors with -Werror=unused-command-line-argument during compilation
   HIPLDFLAGS_NO_HIP_RT = HIPLDFLAGS;
@@ -895,9 +898,6 @@ void HipBinSpirv::executeHipCCCmd(vector<string> argv) {
   if (!var.hipccCompileFlagsAppendEnv_.empty()) {
     HIPCXXFLAGS += " " + var.hipccCompileFlagsAppendEnv_ + " ";
     HIPCFLAGS += " " + var.hipccCompileFlagsAppendEnv_ + " ";
-  }
-  if (!var.hipccLinkFlagsAppendEnv_.empty()) {
-    HIPLDFLAGS += " " + var.hipccLinkFlagsAppendEnv_ + " ";
   }
 
   string hipLibPath;
