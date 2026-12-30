@@ -347,8 +347,12 @@ public:
     bool parsingDashXc = false;
     bool parsingDashXcpp = false;
     bool parsingDashXhip = false;
+    string prevArg;
+    int lastSource = -1; // index in remainingArgs of the last "-x <lang> source"
 
     for (auto arg : argv) {
+      string prev = prevArg;
+      prevArg = arg;
       if (arg == "-xc") {
         sourcesC_present = true;
         parsingDashXc = true;
@@ -373,16 +377,26 @@ public:
 
       } else if (argIsCSource(arg)) {
         sourcesC_present = true;
+        lastSource = remainingArgs.size();
 	remainingArgs.push_back(" -x c "+arg);
       } else if (argIsCppSource(arg)) {
         sourcesCpp_present = true;
+        lastSource = remainingArgs.size();
 	remainingArgs.push_back(" -x hip "+arg);
       } else if (argIsHipSource(arg)) {
         sourcesHip_present = true;
+        lastSource = remainingArgs.size();
         remainingArgs.push_back(" -x hip "+arg);
-      } else if (argIsObject(arg) || endsWith(arg, ".a")) {
+      } else if (argIsObject(arg) || endsWith(arg, ".a") ||
+                 std::regex_search(arg, std::regex("\\.so(\\.[0-9]+)*$"))) {
         sourcesObj_present = true;
-	remainingArgs.push_back(arg);
+        // -x applies to all later inputs, so end it right after the last source
+        if (lastSource >= 0 && !compileOnly && arg[0] != '-' &&
+            prev.rfind("-X", 0) != 0) {
+          remainingArgs[lastSource] += " -x none";
+          lastSource = -1;
+        }
+        remainingArgs.push_back(arg);
       } else {
         remainingArgs.push_back(arg);
       }
