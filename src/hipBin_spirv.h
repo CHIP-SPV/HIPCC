@@ -965,6 +965,9 @@ void HipBinSpirv::executeHipCCCmd(vector<string> argv) {
   CMD += " -I/" + opts.escapeShellMetachars(hipIncludePath);
 
   if (opts.sourcesHip_present || opts.sourcesCpp_present) {
+    // Silenced because not every command compiles for the device (-MM, --cuda-host-only); first, so user flags win.
+    if (opts.fastMath)
+      CMD += " --start-no-unused-arguments -fno-hip-fp32-correctly-rounded-divide-sqrt --end-no-unused-arguments";
     CMD += " " + HIPCXXFLAGS;
     // The SPIR-V emitter selection is only claimed by a device codegen job.
     // With -fgpu-rdc -c there is none (device code is emitted by
